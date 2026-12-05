@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4  # PySpark needs a JVM
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Lint
+        run: |
+          uv run ruff check src spark tests
+          uv run ruff format --check src spark tests
+
+      - name: Tests (Spark transformations, SSE parsing)
+        run: uv run pytest -v
+
+      - name: Validate docker-compose
+        run: docker compose config --quiet
+
+      - name: Build producer image
+        run: docker build -t wikistream-producer .

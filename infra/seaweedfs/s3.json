@@ -1,0 +1,14 @@
+{
+  "identities": [
+    {
+      "name": "wikistream",
+      "credentials": [
+        {
+          "accessKey": "wikistream",
+          "secretKey": "wikistream-secret"
+        }
+      ],
+      "actions": ["Admin", "Read", "List", "Tagging", "Write"]
+    }
+  ]
+}

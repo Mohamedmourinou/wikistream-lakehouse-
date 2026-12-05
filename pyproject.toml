@@ -1,0 +1,41 @@
+[project]
+name = "wikistream"
+version = "0.1.0"
+description = "Real-time Wikipedia edits: Kafka -> Spark Structured Streaming -> Iceberg -> Trino"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "confluent-kafka>=2.6",
+    "httpx>=0.28",
+]
+
+[dependency-groups]
+dev = [
+    "pyspark>=4.1,<4.2",
+    "pytest>=8",
+    "ruff>=0.8",
+    "trino>=0.333",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/wikistream"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+# Runs in the apache/spark image, which ships Python 3.10: no datetime.UTC there.
+"spark/*" = ["UP017"]
+"src/wikistream/transform.py" = ["UP017"]
